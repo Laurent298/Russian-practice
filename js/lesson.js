@@ -156,7 +156,7 @@ function showResult(step, ok, info){
   }
   sfx(ok?"ok":"bad"); vib(ok?12:[30,40,30]);
   const fb=$("#fb");
-  const titles = ok ? ["Nicely done!","Correct!","Great!","Отли́чно!","Exactly."] : ["Not quite.","Almost.","Correct answer:"];
+  const titles = ok ? ["Nicely done!","Correct!","Great!","Отлично!","Exactly."] : ["Not quite.","Almost.","Correct answer:"];
   fb.className="fb "+(ok?"good":"bad");
   fb.innerHTML=`<h3>${ok?IC.check:IC.x} ${ok? (info.title||pick(titles)) : (info.title||"Correct answer:")}</h3>
     ${info.ans?`<div class="ans">${info.ans}</div>`:""}${info.meta?`<div class="meta">${info.meta}</div>`:"<div style='height:8px'></div>"}

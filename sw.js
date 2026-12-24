@@ -1,6 +1,6 @@
 /* Говори́ — offline support. Bump VERSION on every release. */
-const VERSION = "govori-2.0.0";
-const SHELL = ["./", "index.html", "css/app.css", "js/data.js", "js/app.js", "js/lesson.js", "js/screens.js", "manifest.webmanifest",
+const VERSION = "govori-3.0.0";
+const SHELL = ["./", "index.html", "css/app.css", "js/data.js", "js/geo.js", "js/app.js", "js/lesson.js", "js/scene.js", "js/world.js", "js/screens.js", "manifest.webmanifest",
   "fonts/onest.woff2", "fonts/unbounded.woff2", "fonts/marck.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

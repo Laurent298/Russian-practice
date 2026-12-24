@@ -24,6 +24,7 @@ function route(){
   const h=(location.hash||"#path").slice(1); view = TABS.some(t=>t[0]===h) ? h : "path";
   const app=$("#app");
   const due=dueItems().length;
+  if(typeof stopSnow==="function" && stopSnow){ stopSnow(); stopSnow=null; }
   app.innerHTML=`<div class="shell"><main class="screen" id="screen"></main>
     <nav class="tabs">${TABS.map(([k,l,ic])=>`<a href="#${k}" class="${k===view?"on":""}" aria-current="${k===view?"page":"false"}">${ic}${l}${k==="review"&&due?`<span class="dot">${due>99?"99+":due}</span>`:""}</a>`).join("")}</nav></div>`;
   ({path:vPath, review:vReview, practice:vPractice, me:vMe})[view]($("#screen"));
@@ -41,25 +42,7 @@ function bindTop(root){
   const x=$("#pXp",root); if(x) x.onclick=()=>goalSheet();
 }
 
-/* ---------- Learn: the metro map ---------- */
-function vPath(el){
-  const cur=currentStation(), goal=S.settings.dailyXp, xp=xpToday();
-  let html = topbar()+`<div class="today"><div class="goal"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:15px">${xp>=goal?"Daily goal reached":"Today's goal"}</b><span class="small muted">${xp} / ${goal} XP</span></div><div class="bar"><i style="width:${Math.min(100,xp/goal*100)}%;${xp>=goal?"background:var(--green)":""}"></i></div></div></div>`;
-  UNITS.forEach((u,ui)=>{
-    const doneN=u.st.filter(stDone).length, uLocked=!u.st.some(unlocked);
-    html+=`<section class="unit" style="--c:${u.color}"><div class="unit-head"><div class="badge ${u.dark?"dark":""}">${ui+1}</div><div><h2>${esc(strip(u.ru))}</h2><p>${esc(u.en)} · ${doneN}/${u.st.length}</p></div></div>
-      <div class="line ${uLocked?"dim":""}">${u.st.map(s=>{
-        const d=stDone(s), isCur=s===cur, lock=!unlocked(s), n=(S.lessons[s.id]||{}).n||0;
-        return `<button class="st ${d?"done":""} ${isCur?"cur":""} ${lock?"lock":""} ${s.story?"story":""}" data-s="${s.idx}" id="st-${s.idx}">
-          <span class="node">${d&&!isCur?IC.check:""}</span>
-          <span class="lbl"><span class="t ru">${esc(strip(s.title))}</span><span class="s">${esc(s.sub)}</span>${d?`<span class="crowns">${[1,2,3].map(k=>`<i class="${n>=k?"on":""}"></i>`).join("")}</span>`:""}</span>
-          ${isCur?`<span class="go ${u.dark?"dark":""}">Start</span>`:""}</button>`; }).join("")}</div></section>`;
-  });
-  html+=`<div class="terminus"><span class="badge" style="--c:var(--ink)">✓</span>More lines are coming. Finish one and keep your streak alive.</div>`;
-  el.innerHTML=html; bindTop(el);
-  $$(".st",el).forEach(b=>b.onclick=()=>openStation(STATIONS[+b.dataset.s]));
-  if(cur){ const c=$("#st-"+cur.idx); if(c && !vPath._scrolled){ vPath._scrolled=true; setTimeout(()=>c.scrollIntoView({block:"center"}),30); } }
-}
+/* ---------- Learn: see world.js ---------- */
 function openStation(s){
   const u=UNITS[s.ui];
   if(!unlocked(s)){
@@ -70,7 +53,7 @@ function openStation(s){
   }
   start(s);
 }
-function start(s){ const u=UNITS[s.ui]; runLesson({kind:"station", station:s, color:u.color, dark:u.dark, steps:stationSteps(s)}); }
+function start(s){ const u=UNITS[s.ui]; if(s.story){ runScene(s); return; } runLesson({kind:"station", station:s, color:u.color, dark:u.dark, steps:stationSteps(s)}); }
 
 /* ---------- Review ---------- */
 function vReview(el){
@@ -211,6 +194,7 @@ function settingsSheet(){
     <div class="field"><span>Daily goal</span><div class="seg" id="dg">${[10,20,30,50].map(n=>`<button data-n="${n}" class="${n===S.settings.dailyXp?"on":""}">${n} XP</button>`).join("")}</div></div>
     <div class="field"><span>Speaking exercises<br><span class="small muted">${SR?"Uses your microphone":"Not supported in this browser"}</span></span>${sw("speak",S.settings.speak!==false&&!!SR)}</div>
     <div class="field"><span>Pronunciation guide<br><span class="small muted">Shows “pri-VYET” under words</span></span>${sw("showPh",S.settings.showPh!==false)}</div>
+    <div class="field"><span>Show the Russian in scenes<br><span class="small muted">Off: speak from the English cue</span></span>${sw("sceneRu",S.settings.sceneText!=="hidden")}</div>
     <div class="field"><span>Sound effects</span>${sw("sfx",S.settings.sfx!==false)}</div>
     <div class="field"><span>Phonetic keyboard<br><span class="small muted">On a computer: a→а, b→б, d→д…</span></span>${sw("phonetic",S.settings.phonetic!==false)}</div>
     <div class="field"><span>Test the voice</span><button class="spk sm" data-say="Здра́вствуйте! Меня́ зову́т Лора́н.">${IC.play}</button></div>
@@ -220,7 +204,8 @@ function settingsSheet(){
     const vs=$("#vs",sh); if(vs) vs.onchange=()=>{ S.settings.voice=vs.value; save(); speak("Приве́т! Как дела́?"); };
     $$("#rt button",sh).forEach(b=>b.onclick=()=>{ S.settings.rate=+b.dataset.v; save(); $$("#rt button",sh).forEach(x=>x.classList.toggle("on",x===b)); speak("Хорошо́, спаси́бо."); });
     $$("#dg button",sh).forEach(b=>b.onclick=()=>{ S.settings.dailyXp=+b.dataset.n; save(); $$("#dg button",sh).forEach(x=>x.classList.toggle("on",x===b)); });
-    $$("[data-sw]",sh).forEach(b=>b.onclick=()=>{ const k=b.dataset.sw; if(k==="speak"&&!SR) return; S.settings[k]=!(S.settings[k]!==false); if(k==="speak"&&S.settings.speak) speakPausedUntil=0; save(); b.classList.toggle("on",S.settings[k]); b.setAttribute("aria-checked",S.settings[k]); });
+    $$("[data-sw]",sh).forEach(b=>b.onclick=()=>{ const k=b.dataset.sw; if(k==="speak"&&!SR) return;
+      if(k==="sceneRu"){ S.settings.sceneText = S.settings.sceneText==="hidden" ? "shown" : "hidden"; save(); const on=S.settings.sceneText!=="hidden"; b.classList.toggle("on",on); b.setAttribute("aria-checked",on); return; } S.settings[k]=!(S.settings[k]!==false); if(k==="speak"&&S.settings.speak) speakPausedUntil=0; save(); b.classList.toggle("on",S.settings[k]); b.setAttribute("aria-checked",S.settings[k]); });
     $("#reset",sh).onclick=()=>{ $("#reset",sh).outerHTML=`<div style="text-align:center;margin-top:14px"><p class="small">This deletes your streak, XP and all review cards on this device.</p><button class="btn sm" id="rsy" style="background:var(--red)">Yes, reset everything</button></div>`;
       $("#rsy",sh).onclick=()=>{ const keep=S.settings; S=structuredClone(DEFAULT); S.settings=keep; save(); closeSheet(); route(); toast("Progress reset."); }; };
   });
