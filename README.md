@@ -1,5 +1,18 @@
-# Говори́ — Russian practice
+# Говори́ — learn Russian
 
-A single-page app for learning Russian: alphabet, pronunciation rules and ear training, everyday phrases, role-play dialogues, reading, handwriting and dictation, and spaced-repetition review.
+An installable phone app (PWA) for learning Russian: a metro-map lesson path, mixed exercises (listening, speaking with pronunciation scoring, reading, typing in Cyrillic, word tiles, matching), short stories, spaced-repetition review, handwriting practice, XP and streaks.
 
-Open `index.html` in Chrome or Edge, or visit the GitHub Pages site. Speech checking and self-recording need microphone access, which works on GitHub Pages and on a local copy.
+- Live: https://laurent298.github.io/Russian-practice/
+- Install: open the link on your phone, then *Add to Home Screen* (iPhone, Safari) or *Install app* (Android, Chrome).
+- Works offline after the first visit. Progress is stored on the device.
+- Static files only, so it can be hosted anywhere (GitHub Pages, Netlify, Vercel, any web server).
+
+## Files
+- `index.html` — app shell
+- `css/app.css` — design system
+- `js/data.js` — course content (letters, words, phrases, dialogues, pronunciation rules)
+- `js/app.js` — state, speech, course structure, spaced repetition
+- `js/lesson.js` — exercise types and the lesson player
+- `js/screens.js` — Learn, Review, Practice and Profile screens
+- `sw.js` — offline cache (bump `VERSION` on each release)
+- `fonts/` — Unbounded, Onest and Marck Script (SIL Open Font License)
